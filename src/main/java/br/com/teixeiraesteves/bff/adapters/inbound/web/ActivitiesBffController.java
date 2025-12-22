@@ -1,6 +1,7 @@
 package br.com.teixeiraesteves.bff.adapters.inbound.web;
 
 import br.com.teixeiraesteves.bff.adapters.outbound.srv.ActivitiesSrvClient;
+import br.com.teixeiraesteves.bff.dto.ActivityPageResponse;
 import br.com.teixeiraesteves.bff.dto.DeleteCompositeRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -28,7 +29,7 @@ public class ActivitiesBffController {
 
     @GetMapping
     @Operation(summary = "Lista atividades (via BFF)")
-    public ResponseEntity<?> list(
+    public ResponseEntity<ActivityPageResponse> list(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int limit,

@@ -1,7 +1,9 @@
 package br.com.teixeiraesteves.bff.adapters.outbound.srv;
 
+import br.com.teixeiraesteves.bff.dto.ActivityPageResponse;
 import br.com.teixeiraesteves.bff.dto.DeleteCompositeRequest;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpStatusCodeException;
@@ -31,7 +33,7 @@ public class ActivitiesSrvClient {
         return headers;
     }
 
-    public ResponseEntity<Object> list(
+    public ResponseEntity<ActivityPageResponse> list(
             String authorization,
             int page,
             int limit,
@@ -66,7 +68,7 @@ public class ActivitiesSrvClient {
                 url,
                 HttpMethod.GET,
                 entity,
-                Object.class
+                new ParameterizedTypeReference<ActivityPageResponse>() {}
         );
     }
 
