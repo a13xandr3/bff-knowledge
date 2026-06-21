@@ -10,6 +10,9 @@ import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import java.net.URI;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 @Component
@@ -38,8 +41,8 @@ public class ActivitiesSrvClient {
             int page,
             int limit,
             List<String> excessao,
-            List<String> categoria,
-            List<String> tag,
+            String categoria,
+            String tag,
             String categoriaTerm
     ) {
         HttpEntity<Void> entity = new HttpEntity<>(headers(authorization));
@@ -52,24 +55,30 @@ public class ActivitiesSrvClient {
         if (excessao != null) {
             excessao.forEach(e -> builder.queryParam("excessao", e));
         }
-        if (categoria != null) {
-            categoria.forEach(c -> builder.queryParam("categoria", c));
+        if (categoria != null && !categoria.isBlank()) {
+            builder.queryParam("categoria", normalizeQueryValue(categoria));
         }
-        if (tag != null) {
-            tag.forEach(t -> builder.queryParam("tag", t));
+        if (tag != null && !tag.isBlank()) {
+            builder.queryParam("tag", normalizeQueryValue(tag));
         }
         if (categoriaTerm != null && !categoriaTerm.isBlank()) {
-            builder.queryParam("categoriaTerm", categoriaTerm);
+            builder.queryParam("categoriaTerm", normalizeQueryValue(categoriaTerm));
         }
 
-        String url = builder.toUriString();
+        URI uri = builder.build().encode().toUri();
 
         return restTemplate.exchange(
-                url,
+                uri,
                 HttpMethod.GET,
                 entity,
                 new ParameterizedTypeReference<ActivityPageResponse>() {}
         );
+    }
+
+    private static String normalizeQueryValue(String value) {
+        return value.contains("%")
+                ? URLDecoder.decode(value, StandardCharsets.UTF_8)
+                : value;
     }
 
     public ResponseEntity<Object> getById(Long id, String authorization) {

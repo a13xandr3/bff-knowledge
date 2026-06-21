@@ -34,8 +34,8 @@ public class ActivitiesBffController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int limit,
             @RequestParam(name = "excessao",      required = false) List<String> excessao,
-            @RequestParam(name = "categoria",     required = false) List<String> categoria,
-            @RequestParam(name = "tag",           required = false) List<String> tag,
+            @RequestParam(name = "categoria",     required = false) String categoria,
+            @RequestParam(name = "tag",           required = false) String tag,
             @RequestParam(name = "categoriaTerm", required = false) String categoriaTerm
     ) {
         var response = client.list(
