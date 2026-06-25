@@ -9,6 +9,7 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.util.UriComponentsBuilder;
 import br.com.teixeiraesteves.bff.domain.model.FileData;
 
 import java.util.List;
@@ -104,8 +105,14 @@ public class FilesSrvClient {
 
     public ResponseEntity<FileData> snapshot(Long id, String authorization) {
         HttpEntity<Void> entity = new HttpEntity<>(headers(authorization));
+        String url = UriComponentsBuilder.fromUriString(baseUrl)
+                .path("/api/files/{id}")
+                .queryParam("includeBase64", false)
+                .buildAndExpand(id)
+                .toUriString();
+
         return restTemplate.exchange(
-                baseUrl + "/api/files/" + id,
+                url,
                 HttpMethod.GET,
                 entity,
                 FileData.class
@@ -166,7 +173,11 @@ public class FilesSrvClient {
         String idsParam = ids == null || ids.isEmpty()
                 ? ""
                 : ids.stream().map(String::valueOf).collect(java.util.stream.Collectors.joining(","));
-        String url = baseUrl + "/api/files/batch/snapshots?ids=" + idsParam + "&includeBase64=" + includeBase64;
+        String url = UriComponentsBuilder.fromUriString(baseUrl)
+                .path("/api/files/batch/snapshots")
+                .queryParam("ids", idsParam)
+                .queryParam("includeBase64", includeBase64)
+                .toUriString();
 
         HttpEntity<Void> entity = new HttpEntity<>(headers(authorization));
         ParameterizedTypeReference<List<FileData>> typeRef = new ParameterizedTypeReference<>() {};
